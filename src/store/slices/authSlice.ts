@@ -41,6 +41,7 @@ export const loginThunk = createAsyncThunk(
   async (data: LoginRequest, { rejectWithValue }) => {
     try {
       const response = await loginApi(data);
+      localStorage.setItem('smartstock_accessToken', response.access_token);
       const user = await getUserById(response.user_id);
       return { userId: response.user_id, name: user.name, email: user.email };
     } catch (err: any) {
@@ -55,6 +56,7 @@ export const registerThunk = createAsyncThunk(
     try {
       await createUserApi(data);
       const loginResponse = await loginApi({ email: data.email, password: data.password });
+      localStorage.setItem('smartstock_accessToken', loginResponse.access_token);
       return { userId: loginResponse.user_id, name: data.name, email: data.email };
     } catch (err: any) {
       return rejectWithValue(err.message);
@@ -75,6 +77,7 @@ const authSlice = createSlice({
       localStorage.removeItem('smartstock_userId');
       localStorage.removeItem('smartstock_userName');
       localStorage.removeItem('smartstock_userEmail');
+      localStorage.removeItem('smartstock_accessToken');
     },
     clearError: (state) => {
       state.error = null;

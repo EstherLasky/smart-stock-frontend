@@ -103,7 +103,6 @@ export default function DashboardPage() {
           title="מוצרים לניתוח"
           value={products.items.length > 0 ? `${products.items.length} זמינים` : 'אין'}
           icon={BarChart3}
-          description={products.items.length > 0 ? 'לחצי לניתוח דפוסי קניה' : 'העלי קבלות כדי להתחיל'}
         />
       </div>
 

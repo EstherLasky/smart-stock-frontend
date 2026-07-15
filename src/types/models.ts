@@ -17,6 +17,8 @@ export interface LoginRequest {
 export interface LoginResponse {
   message: string;
   user_id: number;
+  access_token: string;
+  refresh_token: string;
 }
 
 export interface CreateUserRequest {

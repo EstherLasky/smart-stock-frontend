@@ -9,6 +9,8 @@ import {
   clearGenerateResult,
   clearCartResult,
 } from '../store/slices/shoppingListSlice';
+import { fetchProducts } from '../store/slices/productsSlice';
+import { fetchRanges } from '../store/slices/rangesSlice';
 import DataTable from '../components/shared/DataTable';
 import PageHeader from '../components/shared/PageHeader';
 import LoadingPage from '../components/shared/LoadingPage';
@@ -20,9 +22,15 @@ export default function ShoppingListPage() {
   const dispatch = useAppDispatch();
   const userId = useAppSelector((s) => s.auth.userId)!;
   const { items, loading, generateLoading, generateResult, cartFilling, cartResult } = useAppSelector((s) => s.shoppingList);
+  const products = useAppSelector((s) => s.products.items);
+  const ranges = useAppSelector((s) => s.ranges.items);
   const [showCartResults, setShowCartResults] = useState(false);
 
-  useEffect(() => { dispatch(fetchShoppingList(userId)); }, [dispatch, userId]);
+  useEffect(() => {
+    dispatch(fetchShoppingList(userId));
+    dispatch(fetchProducts());
+    dispatch(fetchRanges());
+  }, [dispatch, userId]);
 
   useEffect(() => {
     if (generateResult) {
@@ -78,7 +86,10 @@ export default function ShoppingListPage() {
             key: 'product_name',
             header: 'מוצר',
             className: 'font-medium',
-            render: (i) => i.product_name || `מוצר #${i.product_id}`,
+            render: (i) => {
+              const product = products.find((p) => p.id === i.product_id);
+              return product?.name || i.product_name || `מוצר #${i.product_id}`;
+            },
           },
           {
             key: 'amount',
@@ -99,9 +110,13 @@ export default function ShoppingListPage() {
           {
             key: 'range_name',
             header: 'טווח',
-            render: (i) => i.range_name
-              ? <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-muted/50 text-xs font-medium">{i.range_name}</span>
-              : `#${i.range_enum}`,
+            render: (i) => {
+              const range = ranges.find((r) => r.id === i.range_enum);
+              const name = range?.range_name || i.range_name;
+              return name
+                ? <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-muted/50 text-xs font-medium">{name}</span>
+                : `#${i.range_enum}`;
+            },
           },
           {
             key: 'actions',
